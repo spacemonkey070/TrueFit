@@ -33,20 +33,7 @@
           "imageWidth": 76
         }
       ],
-      [
-        "expo-image-picker",
-        {
-          "cameraPermission": "TrueFit uses the camera to photograph meals and estimate calories.",
-          "photosPermission": "TrueFit reads meal photos to estimate calories."
-        }
-      ],
-      [
-        "expo-calendar",
-        {
-          "calendarPermission": "TrueFit adds your workout schedule to your calendar."
-        }
-      ],
-      "expo-notifications"
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,
