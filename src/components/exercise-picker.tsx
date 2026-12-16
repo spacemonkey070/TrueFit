@@ -8,23 +8,33 @@ import { ThemedText } from '@/components/themed-text';
 import { Button, Field } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { EXERCISES, findExercise, searchExercises, type ExerciseInfo, type Muscle } from '@/lib/exercises';
+import {
+  describeMuscles,
+  EXERCISES,
+  findExercise,
+  searchExercises,
+  type ExerciseInfo,
+  type Muscle,
+} from '@/lib/exercises';
 import { useWorkouts } from '@/lib/store';
 
 type Props = {
   visible: boolean;
   /** Names from the user's history, so custom exercises can be picked again. */
   usedNames: string[];
-  onPick: (name: string) => void;
+  /** Choose several exercises before adding them, instead of just one. */
+  multiple: boolean;
+  onPick: (names: string[]) => void;
   onClose: () => void;
 };
 
-export function ExercisePicker({ visible, usedNames, onPick, onClose }: Props) {
+export function ExercisePicker({ visible, usedNames, multiple, onPick, onClose }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { customExercises, saveCustomExercise } = useWorkouts();
   const [query, setQuery] = useState('');
-  /** The custom exercise whose muscles are being chosen. `pick`: also add it to the workout on save. */
+  const [selected, setSelected] = useState<string[]>([]);
+  /** The custom exercise whose muscles are being chosen. `pick`: also choose it on save. */
   const [editing, setEditing] = useState<{ exercise: ExerciseInfo; pick: boolean } | null>(null);
 
   // Custom exercises logged before muscles could be chosen.
@@ -35,21 +45,30 @@ export function ExercisePicker({ visible, usedNames, onPick, onClose }: Props) {
   const results = searchExercises([...custom, ...EXERCISES], query);
   const typed = query.trim();
 
-  const pick = (name: string) => {
-    onPick(name);
+  const reset = () => {
     setQuery('');
+    setSelected([]);
     setEditing(null);
+  };
+  const pick = (names: string[]) => {
+    onPick(names);
+    reset();
   };
   const close = () => {
     onClose();
-    setQuery('');
-    setEditing(null);
+    reset();
+  };
+  const choose = (name: string) => {
+    if (!multiple) return pick([name]);
+    setSelected((list) => (list.includes(name) ? list.filter((n) => n !== name) : [...list, name]));
   };
 
   const saveCustom = (exercise: ExerciseInfo) => {
     saveCustomExercise(exercise);
-    if (editing?.pick) pick(exercise.name);
-    else setEditing(null);
+    setEditing(null);
+    if (!editing?.pick) return;
+    setQuery('');
+    choose(exercise.name);
   };
 
   return (
@@ -72,14 +91,18 @@ export function ExercisePicker({ visible, usedNames, onPick, onClose }: Props) {
         ) : (
           <>
             <View style={styles.header}>
-              <ThemedText type="smallBold" style={styles.title}>
-                Add exercise
-              </ThemedText>
               <Button variant="text" label="Cancel" onPress={close} />
+              <ThemedText type="smallBold" style={styles.title}>
+                {multiple ? 'Add exercises' : 'Swap exercise'}
+              </ThemedText>
+              {selected.length > 0 ? (
+                <Button label={`Add ${selected.length}`} onPress={() => pick(selected)} />
+              ) : (
+                <View style={styles.headerSpace} />
+              )}
             </View>
 
             <Field
-              autoFocus
               placeholder="Search exercises or muscles (e.g. chest)"
               value={query}
               onChangeText={setQuery}
@@ -111,8 +134,9 @@ export function ExercisePicker({ visible, usedNames, onPick, onClose }: Props) {
               renderItem={({ item }) => (
                 <Tile
                   exercise={item}
+                  selected={selected.includes(item.name)}
                   onPress={() =>
-                    withoutMuscles.includes(item) ? setEditing({ exercise: item, pick: true }) : pick(item.name)
+                    withoutMuscles.includes(item) ? setEditing({ exercise: item, pick: true }) : choose(item.name)
                   }
                   onEdit={custom.includes(item) ? () => setEditing({ exercise: item, pick: false }) : undefined}
                 />
@@ -125,23 +149,28 @@ export function ExercisePicker({ visible, usedNames, onPick, onClose }: Props) {
   );
 }
 
-function describe(e: ExerciseInfo) {
-  return [e.primary.join(', '), e.secondary.join(', ')].filter(Boolean).join('  ·  ') || 'Custom exercise';
-}
+type TileProps = { exercise: ExerciseInfo; selected: boolean; onPress: () => void; onEdit?: () => void };
 
-type TileProps = { exercise: ExerciseInfo; onPress: () => void; onEdit?: () => void };
-
-function Tile({ exercise, onPress, onEdit }: TileProps) {
+function Tile({ exercise, selected, onPress, onEdit }: TileProps) {
   const theme = useTheme();
   return (
     <View style={styles.tileSlot}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${exercise.name}. ${describe(exercise)}`}
+        accessibilityLabel={`${exercise.name}. ${describeMuscles(exercise)}`}
+        accessibilityState={{ selected }}
         onPress={onPress}
-        style={({ pressed }) => [styles.tile, { backgroundColor: theme.backgroundElement, opacity: pressed ? 0.5 : 1 }]}>
+        style={({ pressed }) => [
+          styles.tile,
+          {
+            backgroundColor: theme.backgroundElement,
+            borderColor: selected ? theme.accent : theme.backgroundElement,
+            opacity: pressed ? 0.5 : 1,
+          },
+        ]}>
         <MusclePicture primary={exercise.primary} secondary={exercise.secondary} />
         <ThemedText type="smallBold" style={styles.tileName}>
+          {selected ? '✓ ' : ''}
           {exercise.name}
         </ThemedText>
       </Pressable>
@@ -189,14 +218,15 @@ export function MuscleTags({ primary, secondary }: { primary: Muscle[]; secondar
 
 const styles = StyleSheet.create({
   container: { flex: 1, paddingHorizontal: Spacing.three, gap: Spacing.three },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
+  headerSpace: { width: 56 },
   title: { fontSize: 17 },
   row: { paddingVertical: Spacing.two + 2, borderBottomWidth: StyleSheet.hairlineWidth, gap: 2 },
   columns: { gap: Spacing.two },
   // maxWidth keeps a lone last tile from filling the row.
   tileSlot: { flex: 1, maxWidth: '50%' },
   edit: { position: 'absolute', top: 0, right: Spacing.one },
-  tile: { flex: 1, borderRadius: 16, padding: Spacing.two + 2, gap: Spacing.two },
+  tile: { flex: 1, borderRadius: 16, borderWidth: 2, padding: Spacing.two, gap: Spacing.two },
   // Pinned to the bottom left, also when a neighbor's name wraps to two lines.
   tileName: { marginTop: 'auto' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.one + 2 },

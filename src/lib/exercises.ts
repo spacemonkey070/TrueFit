@@ -167,6 +167,9 @@ export function searchExercises(list: ExerciseInfo[], query: string): ExerciseIn
   return scored.sort((a, b) => b.score - a.score || a.e.name.localeCompare(b.e.name)).map((s) => s.e);
 }
 
+export const describeMuscles = (e: ExerciseInfo) =>
+  [e.primary.join(', '), e.secondary.join(', ')].filter(Boolean).join('  ·  ') || 'Custom exercise';
+
 /** All muscles hit by a set of exercises; anything primary anywhere is not repeated as secondary. */
 export function musclesFor(names: string[], custom: ExerciseInfo[]) {
   const primary = new Set<Muscle>();

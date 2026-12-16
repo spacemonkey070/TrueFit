@@ -14,22 +14,52 @@ import { ThemedText } from '@/components/themed-text';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-export function Screen({ title, children }: { title: string; children: ReactNode }) {
+type ScreenProps = {
+  title?: string;
+  /** A button beside the title. */
+  action?: ReactNode;
+  /** A bar that stays at the top while the content scrolls. */
+  header?: ReactNode;
+  children: ReactNode;
+};
+
+export function Screen({ title, action, header, children }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const theme = useTheme();
-  return (
+  const content = (
     <ScrollView
       style={{ backgroundColor: theme.background }}
       contentContainerStyle={[
         styles.screen,
-        { paddingTop: insets.top + Spacing.three, paddingBottom: insets.bottom + BottomTabInset + Spacing.four },
+        { paddingTop: (header ? 0 : insets.top) + Spacing.three, paddingBottom: insets.bottom + BottomTabInset + Spacing.four },
       ]}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       automaticallyAdjustKeyboardInsets>
-      <ThemedText type="subtitle">{title}</ThemedText>
+      {title && (
+        <View style={styles.titleRow}>
+          <ThemedText type="subtitle" style={styles.screenTitle}>
+            {title}
+          </ThemedText>
+          {action}
+        </View>
+      )}
       {children}
     </ScrollView>
+  );
+  if (!header) return content;
+
+  return (
+    <View style={{ flex: 1, backgroundColor: theme.background }}>
+      <View
+        style={[
+          styles.header,
+          { paddingTop: insets.top + Spacing.two, borderBottomColor: theme.backgroundSelected },
+        ]}>
+        {header}
+      </View>
+      {content}
+    </View>
   );
 }
 
@@ -80,37 +110,6 @@ export function Field(props: TextInputProps) {
   );
 }
 
-export function Segmented<T extends string>({
-  options,
-  value,
-  onChange,
-}: {
-  options: { value: T; label: string }[];
-  value: T;
-  onChange: (v: T) => void;
-}) {
-  const theme = useTheme();
-  return (
-    <View style={[styles.segmented, { backgroundColor: theme.backgroundElement }]}>
-      {options.map((o) => {
-        const selected = o.value === value;
-        return (
-          <Pressable
-            key={o.value}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            onPress={() => onChange(o.value)}
-            style={[styles.segment, selected && { backgroundColor: theme.text }]}>
-            <ThemedText type="smallBold" style={{ color: selected ? theme.background : theme.textSecondary }}>
-              {o.label}
-            </ThemedText>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 export function Empty({ children }: { children: ReactNode }) {
   return (
     <Card style={{ alignItems: 'center', paddingVertical: Spacing.five }}>
@@ -129,6 +128,16 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
   },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  screenTitle: { fontWeight: 700, flexShrink: 1 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: Spacing.three,
+    paddingBottom: Spacing.two,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
   card: { borderRadius: 16, padding: Spacing.three, gap: Spacing.two },
   button: {
     minHeight: 44,
@@ -144,6 +153,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     fontSize: 17,
   },
-  segmented: { flexDirection: 'row', borderRadius: 12, padding: Spacing.one, gap: Spacing.one },
-  segment: { flex: 1, minHeight: 36, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
 });

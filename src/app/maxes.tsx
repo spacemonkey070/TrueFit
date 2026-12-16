@@ -1,98 +1,70 @@
 import { StyleSheet, View } from 'react-native';
 
+import { MusclePicture } from '@/components/muscle-picture';
 import { ThemedText } from '@/components/themed-text';
-import { Card, Empty, Screen } from '@/components/ui';
+import { Card, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { EXERCISES, findExercise } from '@/lib/exercises';
 import { useWorkouts } from '@/lib/store';
-import { computeMaxes, formatDate } from '@/lib/workouts';
+import { formatDate, repMax, type RepMax } from '@/lib/workouts';
+
+const LIFTS = ['Deadlift', 'Bench Press', 'Back Squat'].map((name) => EXERCISES.find((e) => e.name === name)!);
 
 export default function MaxesScreen() {
   const { workouts } = useWorkouts();
-  const theme = useTheme();
-  const records = computeMaxes(workouts);
 
   return (
     <Screen title="Maxes">
       <ThemedText type="small" themeColor="textSecondary">
-        Tested maxes come from your Max Days. Estimated maxes are calculated from your regular sets (Epley formula).
+        The most you’ve lifted for 1 rep and 3 reps, taken from your workouts.
       </ThemedText>
 
-      {records.length === 0 && <Empty>No lifts yet. Log a Max Day to start tracking your maxes.</Empty>}
-
-      {records.map((r) => (
-        <Card key={r.name}>
-          <ThemedText type="smallBold">{r.name}</ThemedText>
-
-          <View style={styles.stats}>
-            <View style={styles.stat}>
-              <ThemedText type="small" themeColor="textSecondary">
-                Tested max
-              </ThemedText>
-              <ThemedText style={[styles.big, { color: r.tested ? theme.gold : theme.textSecondary }]}>
-                {r.tested ? `${r.tested.weight}` : '—'}
-                {r.tested && <ThemedText themeColor="textSecondary"> lb</ThemedText>}
-              </ThemedText>
-              {r.tested && (
-                <ThemedText type="small" themeColor="textSecondary">
-                  {formatDate(r.tested.date)}
-                </ThemedText>
-              )}
+      {LIFTS.map((lift) => {
+        // Also matches other names for the same lift, like "Squat".
+        const isLift = (name: string) => findExercise(name, []) === lift;
+        return (
+          <Card key={lift.name}>
+            <View style={styles.header}>
+              <MusclePicture primary={lift.primary} secondary={lift.secondary} scale={0.55} />
+              <ThemedText style={styles.name}>{lift.name}</ThemedText>
             </View>
-            <View style={styles.stat}>
-              <ThemedText type="small" themeColor="textSecondary">
-                Estimated max
-              </ThemedText>
-              <ThemedText style={styles.big}>
-                {r.estimated ? `${r.estimated.weight}` : '—'}
-                {r.estimated && <ThemedText themeColor="textSecondary"> lb</ThemedText>}
-              </ThemedText>
-              {r.estimated && (
-                <ThemedText type="small" themeColor="textSecondary">
-                  from {r.estimated.from.weight}×{r.estimated.from.reps}
-                </ThemedText>
-              )}
+            <View style={styles.stats}>
+              <Stat label="1 rep max" max={repMax(workouts, isLift, 1)} />
+              <Stat label="3 rep max" max={repMax(workouts, isLift, 3)} />
             </View>
-          </View>
-
-          {r.history.length > 0 && (
-            <View style={styles.history}>
-              <ThemedText type="smallBold" themeColor="textSecondary">
-                MAX DAY HISTORY
-              </ThemedText>
-              {[...r.history].reverse().map((h, i, list) => {
-                const prev = list[i + 1];
-                const delta = prev ? h.weight - prev.weight : 0;
-                return (
-                  <View key={`${h.date}-${i}`} style={styles.historyRow}>
-                    <ThemedText type="small" style={{ flex: 1 }}>
-                      {formatDate(h.date)}
-                    </ThemedText>
-                    <ThemedText type="smallBold">{h.weight} lb</ThemedText>
-                    <ThemedText
-                      type="small"
-                      style={[
-                        styles.delta,
-                        { color: delta > 0 ? theme.accent : delta < 0 ? theme.danger : theme.textSecondary },
-                      ]}>
-                      {prev ? `${delta > 0 ? '+' : ''}${delta}` : ''}
-                    </ThemedText>
-                  </View>
-                );
-              })}
-            </View>
-          )}
-        </Card>
-      ))}
+          </Card>
+        );
+      })}
     </Screen>
   );
 }
 
+function Stat({ label, max: { best, estimated } }: { label: string; max: RepMax }) {
+  return (
+    <View style={styles.stat}>
+      <ThemedText type="small" themeColor="textSecondary">
+        {label}
+      </ThemedText>
+      <ThemedText style={styles.big} themeColor={best ? 'text' : 'textSecondary'}>
+        {best ? best.weight : '—'}
+        {best && <ThemedText themeColor="textSecondary"> lb</ThemedText>}
+      </ThemedText>
+      <ThemedText type="small" themeColor="textSecondary">
+        {best ? formatDate(best.date) : 'Not lifted yet'}
+      </ThemedText>
+      {estimated > (best?.weight ?? 0) && (
+        <ThemedText type="small" themeColor="accent">
+          Estimated: {estimated} lb
+        </ThemedText>
+      )}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  name: { flex: 1, fontSize: 20, lineHeight: 26, fontWeight: 700 },
   stats: { flexDirection: 'row', gap: Spacing.three },
   stat: { flex: 1 },
   big: { fontSize: 32, lineHeight: 40, fontWeight: 700 },
-  history: { gap: Spacing.one, marginTop: Spacing.two },
-  historyRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  delta: { width: 48, textAlign: 'right' },
 });

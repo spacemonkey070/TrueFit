@@ -19,7 +19,7 @@ export default function HistoryScreen() {
 
   return (
     <Screen title="History">
-      {workouts.length === 0 && <Empty>No workouts yet. Log one on the Log tab and it will show up here.</Empty>}
+      {workouts.length === 0 && <Empty>No workouts yet. Finish one on the Workout tab and it will show up here.</Empty>}
 
       {workouts.map((w) => {
         const isMax = w.kind === 'max';
