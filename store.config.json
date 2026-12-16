@@ -1,0 +1,37 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "copyright": "2026 TrueFit",
+    "categories": [
+      "HEALTH_AND_FITNESS"
+    ],
+    "info": {
+      "en-US": {
+        "title": "TrueFit: Workout Tracker",
+        "subtitle": "Log lifts and track your maxes",
+        "description": "TrueFit is a simple way to log your lifting and see your strength grow.\n\nLOG WORKOUTS FAST\n• Pick several exercises at once, then fill in your weight and reps\n• Copy your last set with one tap\n• Repeat a recent workout with last time's numbers already filled in\n• Close the app mid-workout and pick up where you left off\n\nSEE WHAT YOU'RE TRAINING\n• Every built-in exercise has a picture with the muscles it works in red\n• Search by exercise or by muscle\n• Add your own exercises and choose the muscles they hit\n\nTRACK YOUR STRENGTH\n• See your 1 rep and 3 rep maxes for deadlift, bench press and squat\n• Get estimated maxes from your regular sets\n• Find out when you hit a new personal record\n\nPRIVATE BY DESIGN\nNo account, no ads and no tracking. Your workouts are stored on your phone.",
+        "keywords": [
+          "gym",
+          "log",
+          "lifting",
+          "weight",
+          "strength",
+          "reps",
+          "sets",
+          "bench",
+          "squat",
+          "deadlift",
+          "1rm",
+          "pr",
+          "muscle",
+          "exercise"
+        ],
+        "privacyPolicyUrl": "https://github.com/spacemonkey070/TrueFit/blob/main/PRIVACY.md",
+        "supportUrl": "https://github.com/spacemonkey070/TrueFit/issues"
+      }
+    },
+    "release": {
+      "automaticRelease": false
+    }
+  }
+}
