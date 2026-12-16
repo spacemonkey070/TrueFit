@@ -13,6 +13,9 @@ export const Colors = {
   onAccent: '#ffffff',
   danger: '#C4281C',
   gold: '#8A5A0B',
+  muscle: '#E02D22',
+  muscleLight: '#F4A8A2',
+  body: '#CBD5D0',
 } as const;
 
 export type ThemeColor = keyof typeof Colors;

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { FlatList, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MusclePicture } from '@/components/muscle-picture';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Field } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
@@ -68,17 +69,20 @@ export function ExercisePicker({ visible, usedNames, onPick, onClose }: Props) {
         <FlatList
           data={results}
           keyExtractor={(e) => e.name}
+          numColumns={2}
+          initialNumToRender={4}
+          maxToRenderPerBatch={4}
+          windowSize={5}
+          columnWrapperStyle={styles.columns}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          contentContainerStyle={{ paddingBottom: insets.bottom + Spacing.four }}
+          contentContainerStyle={{ gap: Spacing.two, paddingBottom: insets.bottom + Spacing.four }}
           ListHeaderComponent={
             typed && !exact ? (
-              <Row title={`Add "${typed}"`} subtitle="Custom exercise" onPress={() => pick(typed)} accent />
+              <CustomRow title={`Add "${typed}"`} onPress={() => pick(typed)} />
             ) : undefined
           }
-          renderItem={({ item }) => (
-            <Row title={item.name} subtitle={describe(item)} onPress={() => pick(item.name)} />
-          )}
+          renderItem={({ item }) => <Tile exercise={item} onPress={() => pick(item.name)} />}
         />
       </View>
     </Modal>
@@ -90,15 +94,31 @@ function describe(e: ExerciseInfo) {
   return e.secondary.length ? `${e.primary.join(', ')}  ·  ${e.secondary.join(', ')}` : e.primary.join(', ');
 }
 
-function Row({ title, subtitle, onPress, accent }: { title: string; subtitle: string; onPress: () => void; accent?: boolean }) {
+function Tile({ exercise, onPress }: { exercise: ExerciseInfo; onPress: () => void }) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${exercise.name}. ${describe(exercise)}`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.tile, { backgroundColor: theme.backgroundElement, opacity: pressed ? 0.5 : 1 }]}>
+      <MusclePicture primary={exercise.primary} secondary={exercise.secondary} />
+      <ThemedText type="smallBold" style={styles.tileName}>
+        {exercise.name}
+      </ThemedText>
+    </Pressable>
+  );
+}
+
+function CustomRow({ title, onPress }: { title: string; onPress: () => void }) {
   const theme = useTheme();
   return (
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [styles.row, { borderBottomColor: theme.backgroundSelected, opacity: pressed ? 0.5 : 1 }]}>
-      <ThemedText style={accent ? { color: theme.accent } : undefined}>{title}</ThemedText>
+      <ThemedText style={{ color: theme.accent }}>{title}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
-        {subtitle}
+        Custom exercise
       </ThemedText>
     </Pressable>
   );
@@ -132,6 +152,11 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { fontSize: 17 },
   row: { paddingVertical: Spacing.two + 2, borderBottomWidth: StyleSheet.hairlineWidth, gap: 2 },
+  columns: { gap: Spacing.two },
+  // maxWidth keeps a lone last tile from filling the row.
+  tile: { flex: 1, maxWidth: '50%', borderRadius: 16, padding: Spacing.two + 2, gap: Spacing.two },
+  // Pinned to the bottom left, also when a neighbor's name wraps to two lines.
+  tileName: { marginTop: 'auto' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.one + 2 },
   tag: { borderRadius: 999, paddingVertical: 2, paddingHorizontal: Spacing.two + 2 },
 });
