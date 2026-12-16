@@ -16,7 +16,7 @@ import { useTheme } from '@/hooks/use-theme';
 
 type ScreenProps = {
   title?: string;
-  /** A button beside the title. */
+  /** A button under the title. The title is centered when there is one. */
   action?: ReactNode;
   /** A bar that stays at the top while the content scrolls. */
   header?: ReactNode;
@@ -37,7 +37,7 @@ export function Screen({ title, action, header, children }: ScreenProps) {
       keyboardDismissMode="on-drag"
       automaticallyAdjustKeyboardInsets>
       {title && (
-        <View style={styles.titleRow}>
+        <View style={action ? styles.titleWithAction : undefined}>
           <ThemedText type="subtitle" style={styles.screenTitle}>
             {title}
           </ThemedText>
@@ -128,8 +128,8 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
   },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  screenTitle: { fontWeight: 700, flexShrink: 1 },
+  titleWithAction: { alignItems: 'center', gap: Spacing.two },
+  screenTitle: { fontWeight: 700 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

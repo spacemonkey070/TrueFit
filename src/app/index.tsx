@@ -32,13 +32,6 @@ export default function WorkoutScreen() {
     <Screen
       title="Workout"
       action={<Button label="+ Add workout" onPress={() => setDraft({ name: '', exercises: [] })} />}>
-      <View>
-        <ThemedText style={styles.heading}>Do again</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          Starts with last time’s sets filled in, so you only change what’s different.
-        </ThemedText>
-      </View>
-
       {routines.length === 0 && <Empty>Workouts you finish will show up here, ready to repeat.</Empty>}
 
       {routines.map((w) => (
@@ -66,7 +59,6 @@ export default function WorkoutScreen() {
 }
 
 const styles = StyleSheet.create({
-  heading: { fontSize: 20, lineHeight: 28, fontWeight: 700 },
   routine: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   routineText: { flex: 1, gap: 2 },
   routineName: { fontSize: 17, fontWeight: 700 },
