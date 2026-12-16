@@ -100,8 +100,8 @@ export function Segmented<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             onPress={() => onChange(o.value)}
-            style={[styles.segment, selected && { backgroundColor: theme.accent }]}>
-            <ThemedText type="smallBold" style={{ color: selected ? theme.onAccent : theme.textSecondary }}>
+            style={[styles.segment, selected && { backgroundColor: theme.text }]}>
+            <ThemedText type="smallBold" style={{ color: selected ? theme.background : theme.textSecondary }}>
               {o.label}
             </ThemedText>
           </Pressable>
