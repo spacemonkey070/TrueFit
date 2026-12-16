@@ -1,24 +1,28 @@
-export type Muscle =
-  | 'Chest'
-  | 'Upper Chest'
-  | 'Lats'
-  | 'Upper Back'
-  | 'Traps'
-  | 'Lower Back'
-  | 'Front Delts'
-  | 'Side Delts'
-  | 'Rear Delts'
-  | 'Biceps'
-  | 'Triceps'
-  | 'Forearms'
-  | 'Quads'
-  | 'Hamstrings'
-  | 'Glutes'
-  | 'Calves'
-  | 'Adductors'
-  | 'Abs'
-  | 'Obliques'
-  | 'Hip Flexors';
+import { liftKey } from './workouts';
+
+export const MUSCLES = [
+  'Chest',
+  'Upper Chest',
+  'Lats',
+  'Upper Back',
+  'Traps',
+  'Lower Back',
+  'Front Delts',
+  'Side Delts',
+  'Rear Delts',
+  'Biceps',
+  'Triceps',
+  'Forearms',
+  'Quads',
+  'Hamstrings',
+  'Glutes',
+  'Calves',
+  'Adductors',
+  'Abs',
+  'Obliques',
+  'Hip Flexors',
+] as const;
+export type Muscle = (typeof MUSCLES)[number];
 
 export type ExerciseInfo = {
   name: string;
@@ -130,8 +134,9 @@ for (const e of EXERCISES) {
   for (const n of [e.name, ...(e.aliases ?? [])]) byName.set(norm(n), e);
 }
 
-/** Library entry for a name or alias, if there is one. */
-export const findExercise = (name: string) => byName.get(norm(name));
+/** Library entry for a name or alias, or else the user's own exercise with that name. */
+export const findExercise = (name: string, custom: ExerciseInfo[]) =>
+  byName.get(norm(name)) ?? custom.find((e) => liftKey(e.name) === liftKey(name));
 
 /**
  * Search by name, alias or muscle. Every word must match something, so
@@ -163,11 +168,11 @@ export function searchExercises(list: ExerciseInfo[], query: string): ExerciseIn
 }
 
 /** All muscles hit by a set of exercises; anything primary anywhere is not repeated as secondary. */
-export function musclesFor(names: string[]) {
+export function musclesFor(names: string[], custom: ExerciseInfo[]) {
   const primary = new Set<Muscle>();
   const secondary = new Set<Muscle>();
   for (const n of names) {
-    const info = findExercise(n);
+    const info = findExercise(n, custom);
     info?.primary.forEach((m) => primary.add(m));
     info?.secondary.forEach((m) => secondary.add(m));
   }

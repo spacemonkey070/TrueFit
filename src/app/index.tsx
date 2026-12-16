@@ -28,7 +28,7 @@ const newExercise = (name: string): DraftExercise => ({ key: nextKey++, name, se
 type PickerTarget = { mode: 'add' } | { mode: 'replace'; key: number } | null;
 
 export default function LogScreen() {
-  const { workouts, addWorkout } = useWorkouts();
+  const { workouts, addWorkout, customExercises } = useWorkouts();
   const [kind, setKind] = useState<WorkoutKind>('workout');
   const [started, setStarted] = useState(false);
   const [exercises, setExercises] = useState<DraftExercise[]>([]);
@@ -36,7 +36,7 @@ export default function LogScreen() {
 
   const isMax = kind === 'max';
   const usedNames = computeMaxes(workouts).map((r) => r.name);
-  const muscles = musclesFor(exercises.map((e) => e.name));
+  const muscles = musclesFor(exercises.map((e) => e.name), customExercises);
 
   const updateExercise = (key: number, change: (e: DraftExercise) => DraftExercise) =>
     setExercises((list) => list.map((e) => (e.key === key ? change(e) : e)));
@@ -145,7 +145,7 @@ export default function LogScreen() {
         onPress={() => setPicker({ mode: 'add' })}
       />
 
-      {muscles.primary.length > 0 && (
+      {muscles.primary.length + muscles.secondary.length > 0 && (
         <Card>
           <ThemedText type="smallBold" themeColor="textSecondary">
             MUSCLES WORKED
@@ -179,7 +179,8 @@ type ExerciseCardProps = {
 
 function ExerciseCard({ index, exercise, isMax, last, onChange, onChangeName, onRemove }: ExerciseCardProps) {
   const theme = useTheme();
-  const info = findExercise(exercise.name);
+  const { customExercises } = useWorkouts();
+  const info = findExercise(exercise.name, customExercises);
 
   const setSet = (i: number, patch: Partial<DraftSet>) =>
     onChange((e) => ({ ...e, sets: e.sets.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
@@ -202,7 +203,7 @@ function ExerciseCard({ index, exercise, isMax, last, onChange, onChangeName, on
         </ThemedText>
       </Pressable>
 
-      {info ? (
+      {info && info.primary.length + info.secondary.length > 0 ? (
         <MuscleTags primary={info.primary} secondary={info.secondary} />
       ) : (
         <ThemedText type="small" themeColor="textSecondary">
