@@ -28,9 +28,11 @@ const newExercise = (name: string): DraftExercise => ({ key: nextKey++, name, se
 type PickerTarget = { mode: 'add' } | { mode: 'replace'; key: number } | null;
 
 export default function LogScreen() {
+  const theme = useTheme();
   const { workouts, addWorkout, customExercises } = useWorkouts();
   const [kind, setKind] = useState<WorkoutKind>('workout');
   const [started, setStarted] = useState(false);
+  const [name, setName] = useState('');
   const [exercises, setExercises] = useState<DraftExercise[]>([]);
   const [picker, setPicker] = useState<PickerTarget>(null);
 
@@ -49,11 +51,12 @@ export default function LogScreen() {
 
   const close = () => {
     setExercises([]);
+    setName('');
     setStarted(false);
   };
 
   const cancel = () => {
-    if (exercises.length === 0) return close();
+    if (exercises.length === 0 && !name.trim()) return close();
     Alert.alert(isMax ? 'Discard this max day?' : 'Discard this workout?', 'Everything you entered will be lost.', [
       { text: 'Keep editing', style: 'cancel' },
       { text: 'Discard', style: 'destructive', onPress: close },
@@ -80,6 +83,7 @@ export default function LogScreen() {
 
     const workout: Workout = {
       id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+      name: name.trim() || undefined,
       date: new Date().toISOString(),
       kind,
       exercises: cleaned,
@@ -116,6 +120,15 @@ export default function LogScreen() {
   return (
     <Screen title={isMax ? 'New max day' : 'New workout'}>
       {kindSwitch}
+      <Field
+        accessibilityLabel={isMax ? 'Max day name' : 'Workout name'}
+        placeholder={isMax ? 'Name (optional)' : 'Name (optional), like Push Day'}
+        value={name}
+        onChangeText={setName}
+        autoCapitalize="words"
+        returnKeyType="done"
+        style={{ backgroundColor: theme.backgroundElement }}
+      />
       <ThemedText type="small" themeColor="textSecondary">
         {isMax
           ? 'Add a lift and enter each attempt. Your heaviest attempt becomes your max.'

@@ -28,6 +28,7 @@ export default function HistoryScreen() {
           <Card key={w.id}>
             <View style={styles.row}>
               <View style={{ flex: 1 }}>
+                {w.name && <ThemedText style={styles.name}>{w.name}</ThemedText>}
                 <ThemedText type="smallBold">{formatDate(w.date)}</ThemedText>
                 <ThemedText type="small" style={{ color: isMax ? theme.gold : theme.accent }}>
                   {isMax ? '🏆 Max Day' : `Workout · ${totalSets} sets`}
@@ -52,6 +53,7 @@ export default function HistoryScreen() {
 }
 
 const styles = StyleSheet.create({
+  name: { fontSize: 20, fontWeight: 700 },
   row: { flexDirection: 'row', alignItems: 'center' },
   exercise: { flexDirection: 'row', gap: Spacing.three },
   sets: { flexShrink: 1, textAlign: 'right' },

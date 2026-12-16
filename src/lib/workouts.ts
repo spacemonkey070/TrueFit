@@ -1,7 +1,7 @@
 export type LiftSet = { weight: number; reps: number };
 export type Exercise = { name: string; sets: LiftSet[] };
 export type WorkoutKind = 'workout' | 'max';
-export type Workout = { id: string; date: string; kind: WorkoutKind; exercises: Exercise[] };
+export type Workout = { id: string; name?: string; date: string; kind: WorkoutKind; exercises: Exercise[] };
 
 export type MaxEntry = { weight: number; date: string };
 export type MaxRecord = {
