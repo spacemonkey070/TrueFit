@@ -30,6 +30,7 @@ type PickerTarget = { mode: 'add' } | { mode: 'replace'; key: number } | null;
 export default function LogScreen() {
   const { workouts, addWorkout } = useWorkouts();
   const [kind, setKind] = useState<WorkoutKind>('workout');
+  const [started, setStarted] = useState(false);
   const [exercises, setExercises] = useState<DraftExercise[]>([]);
   const [picker, setPicker] = useState<PickerTarget>(null);
 
@@ -44,6 +45,19 @@ export default function LogScreen() {
     if (picker?.mode === 'replace') updateExercise(picker.key, (e) => ({ ...e, name }));
     else setExercises((list) => [...list, newExercise(name)]);
     setPicker(null);
+  };
+
+  const close = () => {
+    setExercises([]);
+    setStarted(false);
+  };
+
+  const cancel = () => {
+    if (exercises.length === 0) return close();
+    Alert.alert(isMax ? 'Discard this max day?' : 'Discard this workout?', 'Everything you entered will be lost.', [
+      { text: 'Keep editing', style: 'cancel' },
+      { text: 'Discard', style: 'destructive', onPress: close },
+    ]);
   };
 
   const save = () => {
@@ -72,23 +86,36 @@ export default function LogScreen() {
     };
     const prs = findPRs(workouts, workout);
     addWorkout(workout);
-    setExercises([]);
+    close();
     Alert.alert(
       prs.length ? 'New PR! 🎉' : 'Saved',
       prs.length ? prs.join('\n') : `${isMax ? 'Max day' : 'Workout'} saved to your history.`,
     );
   };
 
+  const kindSwitch = (
+    <Segmented
+      value={kind}
+      onChange={setKind}
+      options={[
+        { value: 'workout', label: 'Workout' },
+        { value: 'max', label: 'Max Day' },
+      ]}
+    />
+  );
+
+  if (!started) {
+    return (
+      <Screen title="Log">
+        {kindSwitch}
+        <Button label={isMax ? '+ Add max day' : '+ Add workout'} onPress={() => setStarted(true)} />
+      </Screen>
+    );
+  }
+
   return (
-    <Screen title="Log">
-      <Segmented
-        value={kind}
-        onChange={setKind}
-        options={[
-          { value: 'workout', label: 'Workout' },
-          { value: 'max', label: 'Max Day' },
-        ]}
-      />
+    <Screen title={isMax ? 'New max day' : 'New workout'}>
+      {kindSwitch}
       <ThemedText type="small" themeColor="textSecondary">
         {isMax
           ? 'Add a lift and enter each attempt. Your heaviest attempt becomes your max.'
@@ -128,6 +155,7 @@ export default function LogScreen() {
       )}
 
       {exercises.length > 0 && <Button label={isMax ? 'Save max day' : 'Save workout'} onPress={save} />}
+      <Button variant="danger" label="Cancel" onPress={cancel} />
 
       <ExercisePicker
         visible={picker !== null}

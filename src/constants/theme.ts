@@ -1,38 +1,21 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
 import '@/global.css';
 
 import { Platform } from 'react-native';
 
+/** One light palette: the app stays white even when the phone is in dark mode. */
 export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-    accent: '#2563EB',
-    onAccent: '#ffffff',
-    danger: '#D92D20',
-    gold: '#B7791F',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-    accent: '#5B8DEF',
-    onAccent: '#ffffff',
-    danger: '#FF6B5E',
-    gold: '#F2C14E',
-  },
+  text: '#10201A',
+  background: '#ffffff',
+  backgroundElement: '#F1F5F3',
+  backgroundSelected: '#DDE7E2',
+  textSecondary: '#56615B',
+  accent: '#047857',
+  onAccent: '#ffffff',
+  danger: '#C4281C',
+  gold: '#8A5A0B',
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export type ThemeColor = keyof typeof Colors;
 
 export const Fonts = Platform.select({
   ios: {
